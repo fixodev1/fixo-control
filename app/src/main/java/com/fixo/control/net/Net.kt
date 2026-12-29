@@ -9,7 +9,8 @@ class Net(
     private val key: String,
     private val onMessage: (JSONObject) -> Unit,
     private val onOpen: () -> Unit = {},
-    private val onClose: () -> Unit = {}
+    private val onClose: () -> Unit = {},
+    private val onStatus: (String) -> Unit = {}
 ) {
     private var ws: WebSocket? = null
     private val client = OkHttpClient.Builder()
@@ -19,14 +20,38 @@ class Net(
     private val url = "${Api.WS_BASE}/ws/admin/$key"
 
     fun connect() {
+        onStatus("connecting: $url")
+        Log.d("NET", "URL = $url")
+
         val req = Request.Builder().url(url).build()
         ws = client.newWebSocket(req, object : WebSocketListener() {
-            override fun onOpen(w: WebSocket, r: Response) { onOpen() }
-            override fun onMessage(w: WebSocket, text: String) {
-                try { onMessage(JSONObject(text)) } catch (e: Exception) { Log.e("NET", e.toString()) }
+            override fun onOpen(w: WebSocket, r: Response) {
+                onStatus("OPEN")
+                Log.d("NET", "OPEN")
+                onOpen()
             }
-            override fun onFailure(w: WebSocket, t: Throwable, r: Response?) { onClose() }
-            override fun onClosed(w: WebSocket, code: Int, reason: String) { onClose() }
+
+            override fun onMessage(w: WebSocket, text: String) {
+                try {
+                    val msg = JSONObject(text)
+                    onStatus("msg: ${msg.optString("type")}")
+                    onMessage(msg)
+                } catch (e: Exception) {
+                    onStatus("parse err: ${e.message}")
+                    Log.e("NET", e.toString())
+                }
+            }
+
+            override fun onFailure(w: WebSocket, t: Throwable, r: Response?) {
+                onStatus("FAIL: ${t.message}")
+                Log.e("NET", "FAIL: ${t.message}", t)
+                onClose()
+            }
+
+            override fun onClosed(w: WebSocket, code: Int, reason: String) {
+                onStatus("CLOSED: $code $reason")
+                onClose()
+            }
         })
     }
 
