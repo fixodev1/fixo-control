@@ -1,5 +1,7 @@
 package com.fixo.control.net
 
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import okhttp3.*
 import org.json.JSONObject
@@ -18,8 +20,11 @@ class Net(
         .build()
 
     private val url = "${Api.WS_BASE}/ws/admin/$key"
+    private val handler = Handler(Looper.getMainLooper())
+    private var stopped = false
 
     fun connect() {
+        if (stopped) return
         onStatus("connecting: $url")
         Log.d("NET", "URL = $url")
 
@@ -46,24 +51,22 @@ class Net(
                 onStatus("FAIL: ${t.message}")
                 Log.e("NET", "FAIL: ${t.message}", t)
                 onClose()
+                if (!stopped) handler.postDelayed({ connect() }, 3000)
             }
 
             override fun onClosed(w: WebSocket, code: Int, reason: String) {
                 onStatus("CLOSED: $code $reason")
                 onClose()
+                if (!stopped) handler.postDelayed({ connect() }, 3000)
             }
         })
     }
 
-    fun send(o: JSONObject) {
-        ws?.send(o.toString())
-    }
-
-    fun send(obj: Map<String, Any>) {
-        ws?.send(JSONObject(obj).toString())
-    }
+    fun send(o: JSONObject) { ws?.send(o.toString()) }
+    fun send(obj: Map<String, Any>) { ws?.send(JSONObject(obj).toString()) }
 
     fun disconnect() {
+        stopped = true
         ws?.close(1000, "bye")
         ws = null
     }
