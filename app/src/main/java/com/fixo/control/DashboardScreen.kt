@@ -38,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fixo.control.net.Net
 import com.fixo.control.ui.*
-import org.json.JSONArray
 import org.json.JSONObject
 
 data class DeviceInfo(val model: String, val android: String, val online: Boolean)
@@ -80,7 +79,8 @@ fun DashboardScreen(
         Net(
             key = key,
             onMessage = { msg ->
-                when (msg.optString("type")) {
+                val type = msg.optString("type")
+                when (type) {
                     "state" -> {
                         online = msg.optBoolean("online")
                         msg.optJSONObject("device")?.let {
@@ -93,57 +93,38 @@ fun DashboardScreen(
                         device = DeviceInfo(it.optString("model"), it.optString("android"), true)
                     }
                     "screen" -> screenB64 = msg.optString("b64")
-                    "gallery" -> {
-                        val arr = msg.optJSONArray("data") ?: JSONArray()
-                        val list = mutableListOf<GalleryItem>()
-                        for (i in 0 until arr.length()) {
-                            val o = arr.optJSONObject(i) ?: continue
-                            list.add(GalleryItem(o.optString("name"), o.optString("b64")))
-                        }
-                        gallery = list
-                        activeScreen = "gallery"
+                    "gallery_item" -> {
+                        gallery = gallery + GalleryItem(msg.optString("name"), msg.optString("b64"))
+                        if (activeScreen != "gallery") activeScreen = "gallery"
                     }
-                    "files" -> {
-                        val arr = msg.optJSONArray("data") ?: JSONArray()
-                        val list = mutableListOf<FileItem>()
-                        for (i in 0 until arr.length()) {
-                            val o = arr.optJSONObject(i) ?: continue
-                            val isDir = o.optString("type") == "dir"
-                            list.add(FileItem(o.optString("name"), o.optLong("size"), isDir, o.optString("b64")))
-                        }
-                        files = list
-                        activeScreen = "files"
+                    "gallery_done" -> wsStatus = "gallery: ${msg.optInt("count")} items"
+                    "files_item" -> {
+                        val isDir = msg.optBoolean("dir", false)
+                        files = files + FileItem(msg.optString("name"), msg.optLong("size"), isDir, msg.optString("b64"))
+                        if (activeScreen != "files") activeScreen = "files"
                     }
-                    "contacts" -> {
-                        val arr = msg.optJSONArray("data") ?: JSONArray()
-                        val list = mutableListOf<ContactItem>()
-                        for (i in 0 until arr.length()) {
-                            val o = arr.optJSONObject(i) ?: continue
-                            list.add(ContactItem(o.optString("name"), o.optString("number")))
+                    "files_done" -> wsStatus = "files: ${files.size} items"
+                    "contacts_item" -> {
+                        msg.optJSONObject("item")?.let {
+                            contacts = contacts + ContactItem(it.optString("name"), it.optString("number"))
                         }
-                        contacts = list
-                        activeScreen = "contacts"
+                        if (activeScreen != "contacts") activeScreen = "contacts"
                     }
-                    "sms" -> {
-                        val arr = msg.optJSONArray("data") ?: JSONArray()
-                        val list = mutableListOf<SmsItem>()
-                        for (i in 0 until arr.length()) {
-                            val o = arr.optJSONObject(i) ?: continue
-                            list.add(SmsItem(o.optString("addr"), o.optString("body"), o.optLong("date")))
+                    "contacts_done" -> wsStatus = "contacts: ${msg.optInt("count")} items"
+                    "sms_item" -> {
+                        msg.optJSONObject("item")?.let {
+                            sms = sms + SmsItem(it.optString("addr"), it.optString("body"), it.optLong("date"))
                         }
-                        sms = list
-                        activeScreen = "sms"
+                        if (activeScreen != "sms") activeScreen = "sms"
                     }
-                    "calllog" -> {
-                        val arr = msg.optJSONArray("data") ?: JSONArray()
-                        val list = mutableListOf<CallItem>()
-                        for (i in 0 until arr.length()) {
-                            val o = arr.optJSONObject(i) ?: continue
-                            list.add(CallItem(o.optString("number"), o.optInt("type"), o.optLong("dur"), o.optLong("date")))
+                    "sms_done" -> wsStatus = "sms: ${msg.optInt("count")} items"
+                    "calllog_item" -> {
+                        msg.optJSONObject("item")?.let {
+                            calls = calls + CallItem(it.optString("number"), it.optInt("type"), it.optLong("dur"), it.optLong("date"))
                         }
-                        calls = list
-                        activeScreen = "calls"
+                        if (activeScreen != "calls") activeScreen = "calls"
                     }
+                    "calllog_done" -> wsStatus = "calls: ${msg.optInt("count")} items"
                     "gmail" -> { gmailDump = msg.optString("data"); activeScreen = "gmail" }
                     "whatsapp" -> { waDump = msg.optString("data"); activeScreen = "wa" }
                 }
@@ -165,6 +146,7 @@ fun DashboardScreen(
             onFolderTap = { name ->
                 val newPath = if (currentPath == "/") "/$name" else "$currentPath/$name"
                 currentPath = newPath
+                files = emptyList()
                 net.send(JSONObject().apply { put("type", "files"); put("path", newPath) })
             },
             onFileTap = { item -> viewFile = item }
@@ -178,6 +160,10 @@ fun DashboardScreen(
             key, online, wsStatus, device, screenB64, screenOn, tapX, tapY,
             onTapX = { tapX = it }, onTapY = { tapY = it },
             onSend = { json -> net.send(json) },
+            onClear = {
+                gallery = emptyList(); files = emptyList(); contacts = emptyList()
+                sms = emptyList(); calls = emptyList()
+            },
             onScreenToggle = {
                 screenOn = !screenOn
                 net.send(JSONObject().put("type", if (screenOn) "screen_start" else "screen_stop"))
@@ -247,6 +233,7 @@ private fun DashboardMain(
     screenB64: String?, screenOn: Boolean, tapX: String, tapY: String,
     onTapX: (String) -> Unit, onTapY: (String) -> Unit,
     onSend: (JSONObject) -> Unit,
+    onClear: () -> Unit,
     onScreenToggle: () -> Unit,
     onTap: () -> Unit,
     onOwner: () -> Unit, onLogout: () -> Unit
@@ -327,6 +314,7 @@ private fun DashboardMain(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { (label, type) ->
                         CmdTile(label, Modifier.weight(1f)) {
+                            onClear()
                             onSend(JSONObject().put("type", type))
                         }
                     }
