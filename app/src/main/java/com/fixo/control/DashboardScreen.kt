@@ -38,6 +38,7 @@ fun DashboardScreen(
 ) {
     val ctx = LocalContext.current
     var online by remember { mutableStateOf(false) }
+    var wsStatus by remember { mutableStateOf("ws: init") }
     var device by remember { mutableStateOf<DeviceInfo?>(null) }
     var dataText by remember { mutableStateOf("// waiting for data...") }
     var screenB64 by remember { mutableStateOf<String?>(null) }
@@ -66,7 +67,8 @@ fun DashboardScreen(
                 }
             },
             onOpen = { online = true },
-            onClose = { online = false }
+            onClose = { online = false },
+            onStatus = { wsStatus = it }
         )
     }
 
@@ -86,6 +88,7 @@ fun DashboardScreen(
             Column(Modifier.weight(1f)) {
                 Text("Fixo Control", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                 Text("COMMAND CENTER", color = FixoColors.Red2, fontSize = 9.sp, letterSpacing = 4.sp)
+                Text(wsStatus, color = Color(0xFFFFD600), fontSize = 10.sp)
             }
             Box(
                 Modifier.clip(RoundedCornerShape(20.dp))
