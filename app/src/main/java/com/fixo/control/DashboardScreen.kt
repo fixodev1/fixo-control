@@ -50,7 +50,8 @@ fun DashboardScreen(
         Net(
             key = key,
             onMessage = { msg ->
-                when (msg.optString("type")) {
+                val type = msg.optString("type")
+                when (type) {
                     "state" -> {
                         online = msg.optBoolean("online")
                         msg.optJSONObject("device")?.let {
@@ -63,6 +64,13 @@ fun DashboardScreen(
                         device = DeviceInfo(it.optString("model"), it.optString("android"), true)
                     }
                     "screen" -> screenB64 = msg.optString("b64")
+                    "gallery" -> dataText = formatData("gallery", msg.optJSONArray("data"))
+                    "sms" -> dataText = formatData("sms", msg.optJSONArray("data"))
+                    "contacts" -> dataText = formatData("contacts", msg.optJSONArray("data"))
+                    "calllog" -> dataText = formatData("calllog", msg.optJSONArray("data"))
+                    "files" -> dataText = formatData("files", msg.optJSONArray("data"))
+                    "gmail" -> dataText = "gmail:\n${msg.optString("data").take(3000)}"
+                    "whatsapp" -> dataText = "whatsapp:\n${msg.optString("data").take(3000)}"
                     else -> dataText = msg.toString(2).take(4000)
                 }
             },
@@ -219,7 +227,7 @@ fun DashboardScreen(
             CardLabel("Data Feed")
             Text(dataText, color = Color(0xFFFFB3C1), fontSize = 11.sp,
                 fontFamily = FontFamily.Monospace, lineHeight = 17.sp,
-                modifier = Modifier.heightIn(max = 240.dp))
+                modifier = Modifier.heightIn(max = 280.dp))
         }
 
         Spacer(Modifier.height(12.dp))
@@ -230,6 +238,25 @@ fun DashboardScreen(
 
         Spacer(Modifier.height(20.dp))
     }
+}
+
+private fun formatData(type: String, arr: org.json.JSONArray?): String {
+    if (arr == null) return "$type: no data"
+    val sb = StringBuilder()
+    sb.append("$type (${arr.length()} items)\n")
+    for (i in 0 until minOf(arr.length(), 50)) {
+        val o = arr.optJSONObject(i) ?: continue
+        val keys = o.keys()
+        sb.append("#${i + 1} ")
+        while (keys.hasNext()) {
+            val k = keys.next()
+            val v = o.opt(k)?.toString() ?: ""
+            if (k == "b64") sb.append("b64=${v.length}chars ")
+            else sb.append("$k=${v.take(80)} ")
+        }
+        sb.append("\n")
+    }
+    return sb.toString()
 }
 
 @Composable
