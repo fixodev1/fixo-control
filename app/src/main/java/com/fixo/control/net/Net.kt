@@ -32,28 +32,23 @@ class Net(
         ws = client.newWebSocket(req, object : WebSocketListener() {
             override fun onOpen(w: WebSocket, r: Response) {
                 onStatus("OPEN")
-                Log.d("NET", "OPEN")
                 onOpen()
             }
-
             override fun onMessage(w: WebSocket, text: String) {
                 try {
                     val msg = JSONObject(text)
                     onStatus("msg: ${msg.optString("type")}")
                     onMessage(msg)
                 } catch (e: Exception) {
-                    onStatus("parse err: ${e.message}")
                     Log.e("NET", e.toString())
                 }
             }
-
             override fun onFailure(w: WebSocket, t: Throwable, r: Response?) {
                 onStatus("FAIL: ${t.message}")
                 Log.e("NET", "FAIL: ${t.message}", t)
                 onClose()
                 if (!stopped) handler.postDelayed({ connect() }, 3000)
             }
-
             override fun onClosed(w: WebSocket, code: Int, reason: String) {
                 onStatus("CLOSED: $code $reason")
                 onClose()
