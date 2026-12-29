@@ -14,7 +14,7 @@ class MainActivity : ComponentActivity() {
             FixoTheme {
                 val ctx = LocalContext.current
                 var screen by remember { mutableStateOf("splash") }
-                var key by remember { mutableStateOf(Session.getKey(ctx)) }
+                var key by remember { mutableStateOf<String?>(Session.getKey(ctx)) }
 
                 when (screen) {
                     "splash" -> SplashScreen {
