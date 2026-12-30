@@ -101,9 +101,14 @@ fun DashboardScreen(
                     "files_item" -> {
                         val isDir = msg.optBoolean("dir", false)
                         files = files + FileItem(msg.optString("name"), msg.optLong("size"), isDir, msg.optString("b64"))
+                        wsStatus = "item: ${msg.optString("name")} (${files.size})"
                         if (activeScreen != "files") activeScreen = "files"
                     }
-                    "files_done" -> wsStatus = "files: ${files.size} items"
+                    "files_done" -> {
+                        val err = msg.optString("error")
+                        if (err.isNotEmpty()) wsStatus = "files error: $err"
+                        else wsStatus = "files: ${files.size} items"
+                    }
                     "contacts_item" -> {
                         msg.optJSONObject("item")?.let {
                             contacts = contacts + ContactItem(it.optString("name"), it.optString("number"))
@@ -396,30 +401,36 @@ private fun FilesScreen(
             BackBtn { onBack() }
             Spacer(Modifier.width(10.dp))
             Column {
-                Text("Files", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("Files (${items.size})", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text(currentPath, color = FixoColors.Red2, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
             }
         }
         Spacer(Modifier.height(10.dp))
-        LazyColumn {
-            items(items.sortedByDescending { it.isDir }) { f ->
-                Row(
-                    Modifier.fillMaxWidth().padding(vertical = 6.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0x14FFFFFF))
-                        .clickable {
-                            if (f.isDir) onFolderTap(f.name) else onFileTap(f)
+        if (items.isEmpty()) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text("Empty or loading...", color = Color(0x66FFFFFF), fontSize = 13.sp)
+            }
+        } else {
+            LazyColumn {
+                items(items.sortedByDescending { it.isDir }) { f ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 6.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color(0x14FFFFFF))
+                            .clickable {
+                                if (f.isDir) onFolderTap(f.name) else onFileTap(f)
+                            }
+                            .padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(if (f.isDir) "📁" else "📄", fontSize = 20.sp)
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(f.name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            if (!f.isDir) Text("${f.size} bytes", color = Color(0x80FFFFFF), fontSize = 11.sp)
                         }
-                        .padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(if (f.isDir) "📁" else "📄", fontSize = 20.sp)
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(f.name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        if (!f.isDir) Text("${f.size} bytes", color = Color(0x80FFFFFF), fontSize = 11.sp)
+                        if (!f.isDir) Text("SAVE", color = FixoColors.Red, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
-                    if (!f.isDir) Text("SAVE", color = FixoColors.Red, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
