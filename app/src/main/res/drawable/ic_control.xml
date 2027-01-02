@@ -1,23 +1,45 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
 
+    <!-- dark rounded bg -->
     <path android:fillColor="#0A0A0F"
-        android:pathData="M20,0 h68 a20,20 0 0 1 20,20 v68 a20,20 0 0 1 -20,20 h-68 a20,20 0 0 1 -20,-20 v-68 a20,20 0 0 1 20,-20 z"/>
-    <path android:strokeColor="#33FF1744" android:strokeWidth="5"
-        android:fillColor="#00000000"
-        android:pathData="M54,12 a42,42 0 1,0 0.1,0 z"/>
-    <path android:fillColor="#1A0008"
-        android:pathData="M54,20 L82,32 L82,58 C82,74 68,86 54,92 C40,86 26,74 26,58 L26,32 Z"/>
-    <path android:strokeColor="#FF1744" android:strokeWidth="3"
-        android:fillColor="#00000000"
-        android:pathData="M54,26 L76,36 L76,58 C76,71 64,81 54,86 C44,81 32,71 32,58 L32,36 Z"/>
-    <path android:strokeColor="#FF4569" android:strokeWidth="2.5"
-        android:fillColor="#00000000"
-        android:pathData="M54,38 a14,14 0 1,0 0.1,0 z"/>
-    <path android:strokeColor="#FF4569" android:strokeWidth="2.5"
-        android:fillColor="#00000000"
-        android:pathData="M54,44 L54,32 M54,44 L54,56 M54,44 L42,44 M54,44 L66,44"/>
-    <path android:fillColor="#FF1744"
-        android:pathData="M54,44 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0"/>
+        android:pathData="M20,0 h80 a20,20 0 0 1 20,20 v80 a20,20 0 0 1 -20,20 h-80 a20,20 0 0 1 -20,-20 v-80 a20,20 0 0 1 20,-20 z"/>
+
+    <!-- binary accents -->
+    <path android:fillColor="#FF1744" android:fillAlpha="0.6"
+        android:pathData="M14,26h12v4h-12z M92,26h14v4h-14z M12,50h10v4h-10z M98,50h10v4h-10z M10,94h12v4h-12z M94,94h14v4h-14z"/>
+
+    <!-- skull cranium -->
+    <path android:fillColor="#120005"
+        android:strokeColor="#FF1744" android:strokeWidth="2"
+        android:pathData="M60,20 C38,20 26,36 26,58 C26,71 32,81 41,86 L41,96 C41,100 45,102 50,102 L54,102 L54,94 L57,94 L57,102 L63,102 L63,94 L66,94 L66,102 L70,102 C75,102 79,100 79,96 L79,86 C88,81 94,71 94,58 C94,36 82,20 60,20 Z"/>
+
+    <!-- eye sockets -->
+    <path android:fillColor="#0A0003"
+        android:strokeColor="#FF1744" android:strokeWidth="1.5"
+        android:pathData="M47,56 m-7.5,-8.5 a7.5,8.5 0 1,0 15,0 a7.5,8.5 0 1,0 -15,0 z"/>
+    <path android:fillColor="#0A0003"
+        android:strokeColor="#FF1744" android:strokeWidth="1.5"
+        android:pathData="M73,56 m-7.5,-8.5 a7.5,8.5 0 1,0 15,0 a7.5,8.5 0 1,0 -15,0 z"/>
+
+    <!-- glowing eyes -->
+    <path android:fillColor="#FF4569"
+        android:pathData="M47,56 m-3.2,0 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0 z"/>
+    <path android:fillColor="#FF4569"
+        android:pathData="M73,56 m-3.2,0 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0 z"/>
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M47,56 m-1,0 a1,1 0 1,0 2,0 a1,1 0 1,0 -2,0 z"/>
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M73,56 m-1,0 a1,1 0 1,0 2,0 a1,1 0 1,0 -2,0 z"/>
+
+    <!-- nose -->
+    <path android:fillColor="#120005" android:strokeColor="#FF1744" android:strokeWidth="1.2"
+        android:pathData="M60,68 L55,78 L60,80 L65,78 Z"/>
+
+    <!-- teeth lines -->
+    <path android:strokeColor="#FF1744" android:strokeWidth="1.2"
+        android:pathData="M49,92 L49,102 M54,92 L54,102 M60,92 L60,102 M66,92 L66,102 M71,92 L71,102 M49,97 L71,97"/>
 </vector>
