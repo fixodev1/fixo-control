@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fixo.control.net.Net
 import com.fixo.control.ui.*
+import org.json.JSONArray
 import org.json.JSONObject
 
 data class DeviceInfo(val model: String, val android: String, val online: Boolean)
@@ -521,15 +522,38 @@ private fun CallsScreen(items: List<CallItem>, onBack: () -> Unit) {
 
 @Composable
 private fun DumpScreen(title: String, dump: String, onBack: () -> Unit) {
+    val items = remember(dump) {
+        val list = mutableListOf<String>()
+        try {
+            val arr = JSONArray(dump)
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                val text = o.optString("text")
+                val desc = o.optString("desc")
+                val label = text.ifBlank { desc }
+                if (label.isNotBlank()) list.add(label)
+            }
+        } catch (_: Exception) {
+            if (dump.isNotBlank()) list.add(dump)
+        }
+        list
+    }
+
     Column(Modifier.fillMaxSize().background(FixoColors.Bg).padding(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             BackBtn { onBack() }
             Spacer(Modifier.width(10.dp))
-            Text(title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("$title (${items.size})", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(10.dp))
-        Text(dump, color = Color(0xFFFFB3C1), fontSize = 11.sp, fontFamily = FontFamily.Monospace,
-            modifier = Modifier.fillMaxSize())
+        LazyColumn {
+            items(items) { t ->
+                Text(t, color = Color.White, fontSize = 14.sp,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                        .clip(RoundedCornerShape(10.dp)).background(Color(0x14FFFFFF))
+                        .padding(10.dp))
+            }
+        }
     }
 }
 
